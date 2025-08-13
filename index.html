@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Singapore Rainfall Evolution (1965-2024)</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/lucide-css@0.16.29/dist/lucide.css">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3.0.1/build/global/luxon.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-adapter-luxon@1.3.0/dist/chartjs-adapter-luxon.min.js"></script>
+</head>
+<body class="font-sans text-gray-200 bg-zinc-900 overflow-x-hidden">
+    <div class="rain-container">
+        <!-- Rain droplets will be added here via JavaScript -->
+    </div>
+    
+    <div class="backdrop"></div>
+    
+    <div class="container mx-auto px-4 py-8 relative z-10">
+        <header class="glass-panel p-6 mb-8 rounded-xl">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+                <div>
+                    <h1 class="text-3xl md:text-4xl font-bold mb-2">Singapore Rainfall Evolution</h1>
+                    <p class="text-gray-300 text-sm md:text-base">Tracking precipitation patterns since independence (1965-2024)</p>
+                </div>
+                <div class="current-weather glass-panel-inner p-3 rounded-lg flex items-center">
+                    <div class="weather-icon mr-3">
+                        <!-- Weather icon will be added by JavaScript -->
+                    </div>
+                    <div>
+                        <div class="weather-condition text-xl font-semibold">Loading...</div>
+                        <div class="text-sm current-rainfall">Fetching data...</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <section class="glass-panel p-6 mb-8 rounded-xl">
+            <h2 class="text-2xl font-bold mb-4">Annual Rainfall Trend</h2>
+            <p class="text-gray-300 mb-6">Singapore receives an average of ~2,170mm of rainfall annually. The data reveals the changing precipitation patterns over the nation's history.</p>
+            
+            <div class="relative chart-container" style="height: 50vh;">
+                <canvas id="rainfallChart"></canvas>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-8">
+                <div class="stat-card glass-panel-inner p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-2">Average Rainfall</h3>
+                    <p class="text-3xl font-bold text-blue-400">2,166 mm</p>
+                    <p class="text-xs text-gray-400 mt-1">Based on 1991-2020 data</p>
+                </div>
+                <div class="stat-card glass-panel-inner p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-2">Historical Maximum</h3>
+                    <p class="text-3xl font-bold text-blue-500">3,377 mm</p>
+                    <p class="text-xs text-gray-400 mt-1">Recorded in 1913</p>
+                </div>
+                <div class="stat-card glass-panel-inner p-4 rounded-lg">
+                    <h3 class="text-lg font-semibold mb-2">Historical Minimum</h3>
+                    <p class="text-3xl font-bold text-blue-300">1,770 mm</p>
+                    <p class="text-xs text-gray-400 mt-1">Recorded in 1981</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8">
+            <section class="glass-panel p-6 rounded-xl">
+                <h2 class="text-2xl font-bold mb-4">Current Forecast</h2>
+                <div id="forecastContainer" class="space-y-4">
+                    <div class="skeleton-loader"></div>
+                    <div class="skeleton-loader"></div>
+                    <div class="skeleton-loader"></div>
+                </div>
+            </section>
+
+            <section class="glass-panel p-6 rounded-xl">
+                <h2 class="text-2xl font-bold mb-4">Rainfall Distribution</h2>
+                <div class="singapore-map-container relative h-64 md:h-80">
+                    <object id="singaporeMap" type="image/svg+xml" data="singapore-map.svg" class="singapore-map w-full h-full"></object>
+                    <div class="map-overlay absolute inset-0 flex items-center justify-center">
+                        <p class="text-center text-sm font-geist-mono">Loading regional data...</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <section class="glass-panel p-6 mb-8 rounded-xl">
+            <h2 class="text-2xl font-bold mb-4">Climate Insights</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="text-xl font-semibold mb-3">Seasonal Patterns</h3>
+                    <p class="text-gray-300 mb-4">Singapore experiences two monsoon seasons: the Northeast Monsoon (December-March) and the Southwest Monsoon (June-September). The former typically brings heavier rainfall.</p>
+                    
+                    <div class="glass-panel-inner p-4 rounded-lg">
+                        <div class="flex justify-between items-center mb-2">
+                            <span>Northeast Monsoon</span>
+                            <span class="text-blue-400 font-semibold">Heavier</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div class="bg-blue-500 h-2.5 rounded-full" style="width: 85%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="glass-panel-inner p-4 rounded-lg mt-4">
+                        <div class="flex justify-between items-center mb-2">
+                            <span>Southwest Monsoon</span>
+                            <span class="text-blue-300 font-semibold">Moderate</span>
+                        </div>
+                        <div class="w-full bg-gray-700 rounded-full h-2.5">
+                            <div class="bg-blue-400 h-2.5 rounded-full" style="width: 60%"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-xl font-semibold mb-3">Climate Change Impact</h3>
+                    <p class="text-gray-300 mb-4">Recent decades have shown greater rainfall variability, with more frequent extreme weather events including flash floods and prolonged dry spells.</p>
+                    
+                    <div class="glass-panel-inner p-4 rounded-lg">
+                        <h4 class="font-semibold mb-2">Recent Trends</h4>
+                        <ul class="list-disc list-inside space-y-2 text-sm">
+                            <li>Increased frequency of heavy rainfall events</li>
+                            <li>Higher rainfall intensity during storms</li>
+                            <li>More pronounced dry periods between rain events</li>
+                            <li>November 2024 saw 419mm rainfall (44-year high)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <footer class="py-6 text-center text-gray-400 text-sm relative z-10">
+        <p>Data sourced from Singapore National Environment Agency via data.gov.sg</p>
+        <p class="mt-2">Built with <a href="https://flowith.net" target="_blank" class="text-blue-400 hover:text-blue-300 transition">Flowith Oracle</a>.</p>
+    </footer>
+
+    <script src="data.js"></script>
+    <script src="rain-effect.js"></script>
+    <script src="scripts.js"></script>
+    <script>
+        window.addEventListener("wheel", (e)=> {
+            const isPinching = e.ctrlKey
+            if(isPinching) e.preventDefault()
+        }, { passive: false })
+    </script>
+</body>
+</html>
